@@ -4,6 +4,7 @@ import { setRemoteMode, remoteOnly, formatCode, normalizeCode } from './remote.j
 import { initTouchpad, loadSettings, saveSettings, DEFAULTS } from './touchpad.js';
 import { initKeyboard } from './keyboard.js';
 import { initDock } from './dock.js';
+import { initWindows } from './windows.js';
 import { initMedia } from './media.js';
 import { initScreen } from './screen.js';
 import { initClipboard } from './clipboard.js';
@@ -229,6 +230,10 @@ conn.on('pro', (msg) => {
 /* ---------------- Dock ---------------- */
 
 initDock({ root: $('#dock'), conn, toast });
+
+/* ---------------- Offene Fenster ---------------- */
+
+initWindows({ conn, toast, buttons: [$('#windows-btn'), $('#screen-windows')] });
 
 /* ---------------- Medien ---------------- */
 

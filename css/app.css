@@ -307,6 +307,23 @@ body.kb-open .topbar::before { content: "Tastatur"; flex: 1; font-size: 20px; fo
 .app-toggle.added { background: var(--good); }
 .center { text-align: center; margin: 30px 0; }
 
+/* Offene Fenster */
+.win-sheet { height: auto; max-height: calc(var(--vvh, 100dvh) * .9); }
+.win-sheet .apps-list { min-height: 120px; }
+.win-row { cursor: pointer; padding-top: 9px; padding-bottom: 9px; }
+.win-row:active { background: var(--card2); }
+.win-row.active .tile-icon { box-shadow: 0 0 0 2px var(--accent); }
+.win-text { flex: 1; min-width: 0; }
+.win-text .app-name { font-size: 15px; }
+.win-app { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.win-app:empty { display: none; }
+.win-close {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+  background: var(--card2); color: var(--dim); font-size: 13px;
+}
+#screen-windows { margin-left: auto; }
+#screen-windows ~ #screen-zoom { margin-left: 0; }
+
 /* Hinweis-Meldung */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 90px); transform: translateX(-50%); z-index: 80;
@@ -553,6 +570,8 @@ body.kb-open .topbar::before { content: "Tastatur"; flex: 1; font-size: 20px; fo
   .screen-on #screen-toggle { width: 100%; justify-content: center; padding: 0; }
   .screen-on #screen-toggle span { display: none; }
   .screen-on #screen-zoom { margin-left: 0; width: 100%; }
+  .screen-on #screen-windows { margin-left: 0; width: 100%; justify-content: center; padding: 0; }
+  .screen-on #screen-windows span { display: none; }
   .screen-on .screen-chips { width: 100%; justify-content: center; }
   .screen-on .screen-chip, .screen-on .screen-chips button { height: 32px; }
   .screen-on .screen-chips button { width: 32px; }

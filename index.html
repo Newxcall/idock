@@ -10,12 +10,12 @@
   <meta name="theme-color" content="#000000">
   <meta name="format-detection" content="telephone=no">
   <meta name="idock-hosted" content="1">
-  <meta name="idock-build" content="edfdc9c1fe">
+  <meta name="idock-build" content="61c84212bf">
   <title>iDock</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" type="image/png" href="icon-32.png">
-  <link rel="stylesheet" href="css/app.css?v=edfdc9c1fe">
+  <link rel="stylesheet" href="css/app.css?v=61c84212bf">
 </head>
 <body>
 
@@ -58,6 +58,9 @@
       <h2 id="tab-title">Start</h2>
       <button id="status-pill" class="pill" data-state="connecting">
         <i></i><span>Verbinde …</span>
+      </button>
+      <button id="windows-btn" class="icon-btn win-btn" aria-label="Offene Fenster">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg>
       </button>
       <button id="settings-btn" class="icon-btn" aria-label="Einstellungen">
         <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
@@ -115,6 +118,13 @@
               </ul>
             </section>
             <section>
+              <h5>Fenster wechseln</h5>
+              <ul>
+                <li><b>Fenster-Knopf</b> oben (oder im Touchpad) – zeigt alle offenen Programme am PC</li>
+                <li>Antippen holt das Fenster nach vorne, <b>✕</b> schließt es</li>
+              </ul>
+            </section>
+            <section>
               <h5>Medien &amp; Ablage</h5>
               <ul>
                 <li><b>Medien</b>: Abspielen, Lautstärke, Helligkeit</li>
@@ -139,6 +149,10 @@
             <span>Bildschirm</span>
           </button>
           <div id="screen-chips" class="screen-chips" hidden></div>
+          <button id="screen-windows" class="screen-chip" aria-label="Offene Fenster">
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg>
+            <span>Fenster</span>
+          </button>
           <button id="screen-zoom" class="screen-chip" aria-label="Zoom" hidden>1×</button>
         </div>
         <div id="pad" class="pad">
@@ -354,6 +368,16 @@
     </div>
   </div>
 
+  <!-- ===== Offene Fenster ===== -->
+  <div id="win-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet apps-sheet win-sheet" role="dialog" aria-label="Offene Fenster">
+      <div class="sheet-grabber"></div>
+      <h3>Offene Fenster</h3>
+      <div id="win-list" class="apps-list"></div>
+      <button id="win-done" class="btn wide">Fertig</button>
+    </div>
+  </div>
+
   <!-- ===== Hintergrund ===== -->
   <div id="wall-sheet" class="sheet-backdrop" hidden>
     <div class="sheet" role="dialog" aria-label="Hintergrund">
@@ -367,7 +391,7 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script type="module" src="js/app.js?v=edfdc9c1fe"></script>
+  <script type="module" src="js/app.js?v=61c84212bf"></script>
   <div id="boot-fail" class="boot-fail" hidden>
     <p><b>iDock startet nicht.</b></p>
     <p id="boot-err" class="dim"></p>
