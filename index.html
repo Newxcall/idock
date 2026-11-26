@@ -10,12 +10,12 @@
   <meta name="theme-color" content="#000000">
   <meta name="format-detection" content="telephone=no">
   <meta name="idock-hosted" content="1">
-  <meta name="idock-build" content="61c84212bf">
+  <meta name="idock-build" content="1528d023f0">
   <title>iDock</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" type="image/png" href="icon-32.png">
-  <link rel="stylesheet" href="css/app.css?v=61c84212bf">
+  <link rel="stylesheet" href="css/app.css?v=1528d023f0">
 </head>
 <body>
 
@@ -153,7 +153,18 @@
             <svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg>
             <span>Fenster</span>
           </button>
+          <button id="screen-full" class="screen-chip" aria-label="Vollbild" hidden>
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            <span>Vollbild</span>
+          </button>
           <button id="screen-zoom" class="screen-chip" aria-label="Zoom" hidden>1×</button>
+        </div>
+        <div id="full-bar" class="full-bar" hidden>
+          <button id="full-zoom" class="full-btn" aria-label="Zoom">1×</button>
+          <button id="full-exit" class="full-btn" aria-label="Vollbild beenden">
+            <svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+            <span>Beenden</span>
+          </button>
         </div>
         <div id="pad" class="pad">
           <div id="screen-view" class="screen-view" hidden>
@@ -331,6 +342,14 @@
         <label class="row"><span>Leistungsanzeige</span><input id="set-diag" type="checkbox" class="switch"></label>
       </div>
       <p class="update-note dim">Zeigt unterwegs oben im Live-Bild Bildrate, Schärfe und Verbindung an (grüne Schrift, für die Fehlersuche).</p>
+      <p class="section-title">PC ausschalten</p>
+      <div class="power-grid">
+        <button class="btn" data-power="shutdown">Herunterfahren</button>
+        <button class="btn" data-power="restart">Neu starten</button>
+        <button class="btn" data-power="sleep">Energie sparen</button>
+      </div>
+      <div id="power-pending" class="power-pending" hidden><span id="power-text"></span><button id="power-cancel" class="btn small">Abbrechen</button></div>
+      <p class="update-note dim">Herunterfahren und Neu starten nach 30 Sekunden – bis dahin kannst du abbrechen. Als Kurzbefehl oder zum Einschalten: am PC im iDock-Fenster unter „Ein/Aus“.</p>
       <p class="section-title">Verbindung</p>
       <div class="list">
         <div class="row"><span>PC</span><span id="set-pc" class="dim">–</span></div>
@@ -391,7 +410,7 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script type="module" src="js/app.js?v=61c84212bf"></script>
+  <script type="module" src="js/app.js?v=1528d023f0"></script>
   <div id="boot-fail" class="boot-fail" hidden>
     <p><b>iDock startet nicht.</b></p>
     <p id="boot-err" class="dim"></p>

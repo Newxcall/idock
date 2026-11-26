@@ -20,6 +20,10 @@ export function initScreen({ panel, conn }) {
   const msg = $('.screen-msg');
   const diag = $('#screen-diag');
   const video = $('#screen-video');
+  const fullBtn = $('#screen-full');
+  const fullBar = $('#full-bar');
+  const fullZoom = $('#full-zoom');
+  const fullExit = $('#full-exit');
 
   const prefs = loadPrefs();
   let screens = [];
@@ -27,6 +31,8 @@ export function initScreen({ panel, conn }) {
   let running = false;
   let prevUrl = null;
   let shown = false;   // schon ein Bild da?
+  let full = false;    // Vollbild (wie bei Videos): nur das Live-Bild, ganze Fläche, Touchpad bleibt aktiv
+  let fadeTimer = null;
 
   const save = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { } };
   const token = () => encodeURIComponent(conn.token || '');
@@ -41,6 +47,9 @@ export function initScreen({ panel, conn }) {
     view.hidden = !prefs.on;
     zoomBtn.hidden = !prefs.on;
     zoomBtn.textContent = `${prefs.zoom}×`;
+    fullZoom.textContent = `${prefs.zoom}×`;
+    fullBtn.hidden = !prefs.on;
+    if (full && (!prefs.on || panel.hidden)) setFull(false);
     chips.hidden = !prefs.on || screens.length < 2;
     chips.querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.i === current));
     const s = screens[current];
@@ -290,11 +299,49 @@ Stufe ${quality.level} · ${quality.w}×${quality.h} q${quality.q} · Bestätigu
     if (prefs.on) conn.send({ t: 'screen.list' });
     kick();
   });
-  zoomBtn.addEventListener('click', () => {
+  const nextZoom = () => {
     prefs.zoom = prefs.zoom >= 4 ? 1 : prefs.zoom + 1;
     save();
     kick();
-  });
+  };
+  zoomBtn.addEventListener('click', nextZoom);
+
+  // --- Vollbild: Live-Bild über den ganzen Bildschirm (am besten quer halten). ---
+  // iPhone: Die Home-Bildschirm-App hat ohnehin keine Safari-Leisten → alles außer dem Bild wird ausgeblendet.
+  // iPad/andere Browser: zusätzlich echtes Vollbild über die Fullscreen-API (falls erlaubt).
+  function wake() {
+    fullBar.classList.remove('faded');
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => fullBar.classList.add('faded'), 3000);
+  }
+  function setFull(on) {
+    if (full === on) return;
+    full = on;
+    document.body.classList.toggle('screen-full', on);
+    fullBar.hidden = !on;
+    const root = document.documentElement;
+    try {
+      if (on) {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) { const p = req.call(root); if (p && p.catch) p.catch(() => { }); }
+      } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { const p = exit.call(document); if (p && p.catch) p.catch(() => { }); }
+      }
+    } catch { }
+    if (on) wake(); else clearTimeout(fadeTimer);
+    setTimeout(kick, 300);   // neue Bildgröße beim PC anfordern
+  }
+  fullBtn.addEventListener('click', () => setFull(true));
+  fullExit.addEventListener('click', () => setFull(false));
+  fullZoom.addEventListener('click', () => { nextZoom(); wake(); });
+  fullBar.addEventListener('touchstart', wake, { passive: true });
+  // Leiste nach 3 s abblenden; Berühren der Fläche holt sie kurz zurück.
+  $('#pad').addEventListener('touchstart', () => { if (full) wake(); }, { passive: true });
+  const fsChange = () => { if (full && !(document.fullscreenElement || document.webkitFullscreenElement) && fsWasOn) setFull(false); fsWasOn = !!(document.fullscreenElement || document.webkitFullscreenElement); };
+  let fsWasOn = false;
+  document.addEventListener('fullscreenchange', fsChange);
+  document.addEventListener('webkitfullscreenchange', fsChange);
 
   // Starten/stoppen, wenn der Reiter gewechselt wird, die App in den Hintergrund geht oder die Verbindung kommt.
   new MutationObserver(kick).observe(panel, { attributes: true, attributeFilter: ['hidden'] });

@@ -518,6 +518,30 @@ body.kb-open .topbar::before { content: "Tastatur"; flex: 1; font-size: 20px; fo
 .screen-chip.on { background: var(--accent); color: #fff; border-color: transparent; }
 #screen-zoom { margin-left: auto; min-width: 46px; justify-content: center; font-variant-numeric: tabular-nums; }
 .screen-chips { display: flex; gap: 6px; }
+
+/* Vollbild: nur das Live-Bild, über den ganzen Bildschirm (wie ein Video). Tippen/Wischen steuert weiter die Maus. */
+body.screen-full { background: #000; }
+body.screen-full .topbar, body.screen-full .tabbar, body.screen-full .banner,
+body.screen-full #touchpad .screen-bar, body.screen-full #touchpad .pad-buttons { display: none !important; }
+body.screen-full #touchpad .pad {
+  position: fixed; inset: 0; z-index: 40; min-height: 0; border: 0; border-radius: 0; background: #000; box-shadow: none;
+}
+body.screen-full #touchpad .screen-view img, body.screen-full #touchpad .screen-view video { object-position: center; }
+.full-bar {
+  position: fixed; z-index: 41; display: flex; gap: 8px;
+  top: calc(var(--safe-top) + 10px); right: calc(var(--safe-right) + 10px);
+  transition: opacity .4s;
+}
+.full-bar[hidden] { display: none; }
+.full-bar.faded { opacity: .3; }
+.full-btn {
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px;
+  background: rgba(28, 28, 30, .72); color: #fff; font-size: 14px; font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.full-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#full-zoom { min-width: 46px; justify-content: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { #screen-full { padding: 0 9px; } #screen-full span { display: none; } }
 .screen-chips button {
   width: 34px; height: 34px; border-radius: 50%; background: var(--card); color: var(--dim);
   font-size: 15px; font-weight: 700; border: 1px solid var(--line);
@@ -572,12 +596,21 @@ body.kb-open .topbar::before { content: "Tastatur"; flex: 1; font-size: 20px; fo
   .screen-on #screen-zoom { margin-left: 0; width: 100%; }
   .screen-on #screen-windows { margin-left: 0; width: 100%; justify-content: center; padding: 0; }
   .screen-on #screen-windows span { display: none; }
+  .screen-on #screen-full { width: 100%; justify-content: center; padding: 0; }
+  .screen-on #screen-full span { display: none; }
   .screen-on .screen-chips { width: 100%; justify-content: center; }
   .screen-on .screen-chip, .screen-on .screen-chips button { height: 32px; }
   .screen-on .screen-chips button { width: 32px; }
   .screen-on .pad-buttons button { font-size: 14px; }
 }
 .update-note { font-size: 13px; margin: 6px 4px 14px; }
+.power-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.power-grid .btn { padding: 12px 6px; font-size: 15px; }
+.power-pending {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card2); color: var(--warn); font-weight: 600;
+}
+.power-pending[hidden] { display: none; }
 
 /* Seitenleiste: Beschriftung bleibt immer innerhalb der Leiste */
 .tabbar button span { display: block; width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }

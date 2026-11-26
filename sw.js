@@ -1,15 +1,16 @@
 // iDock Service Worker – erzeugt von PagesExporter, nicht von Hand ändern.
 // Speichert die Seite für den Start ohne Netz. Neue Version = neuer Fingerabdruck = neuer Zwischenspeicher.
-const CACHE = 'idock-61c84212bf';
+const CACHE = 'idock-1528d023f0';
 const FILES = [
   './',
-  'css/app.css?v=61c84212bf',
-  'js/app.js?v=61c84212bf',
+  'css/app.css?v=1528d023f0',
+  'js/app.js?v=1528d023f0',
   'js/clipboard.js',
   'js/connection.js',
   'js/dock.js',
   'js/keyboard.js',
   'js/media.js',
+  'js/power.js',
   'js/remote.js',
   'js/screen.js',
   'js/sha256.js',

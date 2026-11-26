@@ -8,6 +8,7 @@ import { initWindows } from './windows.js';
 import { initMedia } from './media.js';
 import { initScreen } from './screen.js';
 import { initClipboard } from './clipboard.js';
+import { initPower } from './power.js';
 import { initSheets, closeSheet } from './sheets.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -234,6 +235,14 @@ initDock({ root: $('#dock'), conn, toast });
 /* ---------------- Offene Fenster ---------------- */
 
 initWindows({ conn, toast, buttons: [$('#windows-btn'), $('#screen-windows')] });
+
+/* ---------------- PC ausschalten ---------------- */
+
+initPower({
+  conn, toast,
+  buttons: [...document.querySelectorAll('[data-power]')],
+  pendingEl: $('#power-pending'), textEl: $('#power-text'), cancelBtn: $('#power-cancel'),
+});
 
 /* ---------------- Medien ---------------- */
 
