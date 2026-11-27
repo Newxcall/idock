@@ -90,7 +90,51 @@ export function initScreen({ panel, conn }) {
   let vstat = null;     // Werte vom PC zum Videostrom
   let vin = null;       // Werte des iPhones zum Videostrom (getStats)
   let vPrev = null;
-  conn.on('screen.vstat', (m) => { vstat = m; });
+  let vstatAt = 0;
+  conn.on('screen.vstat', (m) => { vstat = m; vstatAt = performance.now(); });
+
+  // Wächter (alle 0,25 s): Der Browser meldet Verluste/Schlüsselbild-Wünsche zwar per RTCP, doch dort gehen sie beim PC
+  // oft unter (SIPSorcery behält nur die letzte Rückmeldung je Paket). Darum zusätzlich über den sicheren Datenkanal:
+  // 1. Will der Videodecoder ein Schlüsselbild (pliCount steigt) → sofort „screen.key“.
+  // 2. Kommen trotz Senden des PCs keine neuen Bilder (0,7 s) → „screen.key“, nach 4 s Videostrom neu starten,
+  //    hängt es dreimal in einer Minute → Einzelbilder.
+  let lastDecoded = -1, decodedAt = 0, frozenSince = 0, keyAskedAt = 0, restarts = [], lastPli = -1, watching = false;
+  async function watchVideo() {
+    const pc = conn.ws && conn.ws.pc;
+    if (watching) return;
+    if (!videoMode() || !active() || !pc || !pc.getStats || !video.videoWidth) { frozenSince = 0; lastDecoded = -1; lastPli = -1; return; }
+    if (video.paused) video.play().catch(() => { });   // iOS hält Videos manchmal an (z. B. nach dem Wechsel aus dem Hintergrund)
+    let decoded = -1, pli = -1;
+    watching = true;
+    try {
+      const r = await pc.getStats();
+      r.forEach((s) => {
+        if (s.type !== 'inbound-rtp' || (s.kind || s.mediaType) !== 'video') return;
+        decoded = s.framesDecoded || 0;
+        pli = (s.pliCount || 0) + (s.firCount || 0);
+      });
+    } catch { return; } finally { watching = false; }
+    if (decoded < 0) return;
+    const now = performance.now();
+    const askKey = (gap) => { if (now - keyAskedAt > gap) { keyAskedAt = now; conn.send({ t: 'screen.key' }); } };
+    if (lastPli >= 0 && pli > lastPli) askKey(200);
+    lastPli = pli;
+    if (decoded !== lastDecoded) { lastDecoded = decoded; decodedAt = now; frozenSince = 0; return; }
+    const pcSending = vstat && now - vstatAt < 2500 && vstat.fps >= 1;
+    if (!pcSending || now - decodedAt < 700) return;
+    if (!frozenSince) frozenSince = decodedAt;
+    askKey(700);
+    if (now - frozenSince > 4000) {
+      restarts = restarts.filter(t => now - t < 60000);
+      restarts.push(now);
+      frozenSince = 0; decodedAt = now;
+      if (restarts.length >= 3) videoFailed = true;     // hängt immer wieder → Einzelbilder (laufen über den sicheren Kanal)
+      conn.send({ t: 'screen.stream', on: false });
+      streamKey = '';
+      syncStream();
+    }
+  }
+  setInterval(watchVideo, 250);
   async function readVideoStats() {
     const pc = conn.ws && conn.ws.pc;
     if (!videoMode() || !pc || !pc.getStats) { vin = null; return; }
@@ -133,7 +177,7 @@ export function initScreen({ panel, conn }) {
     let line;
     if (videoMode()) {
       line = vin ? `Video ${vin.fps.toFixed(0)}/s · ${vin.w}×${vin.h} · ${vin.kbps.toFixed(0)} kbit/s · verloren ${vin.lost} · Puffer ${vin.buf.toFixed(0)} ms · verworfen ${vin.dropped}${vin.freezes != null ? ` · Hänger ${vin.freezes}` : ''}` : 'Video startet …';
-      if (vstat) line += `\nPC ${vstat.fps}/s · Ziel ${vstat.target} kbit/s · Verlust ${vstat.loss} % · Schlüsselbilder ${vstat.key} (${vstat.req} erbeten) · Aufnahme ${vstat.cap} ms · Kodieren ${vstat.enc} ms`;
+      if (vstat) line += `\nPC ${vstat.fps}/s · Ziel ${vstat.target} kbit/s · Verlust ${vstat.loss} % · Schlüsselbilder ${vstat.key} (${vstat.req} erbeten${vstat.nack != null ? `, ${vstat.nack} nach Verlust, ${vstat.page} Wächter` : ''}${vstat.resent != null ? ` · nachgesendet ${vstat.resent}` : ''}${vstat.dup ? ` · doppelt ${vstat.dup}` : ''}) · Neustarts ${restarts.length} · Aufnahme ${vstat.cap} ms · Kodieren ${vstat.enc} ms`;
     } else {
       line = `Bild ${(n / 3).toFixed(1)}/s · ${avg(x => x.kb).toFixed(1)} KB · Abstand max ${max(x => x.gap).toFixed(0)} ms · PC ${avg(x => x.pcMs).toFixed(0)} ms · Hänger ${stalls}`;
     }
